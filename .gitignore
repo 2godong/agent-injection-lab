@@ -1,27 +1,63 @@
-
-# Python cache
-__pycache__/
-*.py[cod]
-
-# Virtual environment
-.venv/
-venv/
-env/
-
-# Environment variables (API keys, secrets)
+# ===== Secrets (API keys, passwords) =====
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+credentials.json
+secrets.*
 
-# IDE settings
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ===== Node / Frontend =====
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ===== Experiment outputs =====
+results/*.csv
+garak_runs/
+garak.*.jsonl
+garak.*.html
+.promptfoo/
+promptfoo-output*/
+
+# ===== Models / vector DB (re-create with `ollama pull`, re-index) =====
+*.gguf
+*.safetensors
+models/
+chroma_db/
+.chroma/
+
+# ===== Logs / temp =====
+*.log
+*.tmp
+
+# ===== IDE =====
 .vscode/
 .idea/
 
-# OS files
+# ===== OS =====
 .DS_Store
 Thumbs.db
+desktop.ini
+~$*
 
-# Test and temporary files
-.pytest_cache/
-.coverage
-*.log
+# ===== Python =====
+__pycache__/
+*.py[cod]
