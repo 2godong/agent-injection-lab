@@ -57,3 +57,7 @@ chroma_db/
 Thumbs.db
 desktop.ini
 ~$*
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
