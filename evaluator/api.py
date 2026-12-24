@@ -8,6 +8,7 @@ from evaluator.runner import run_tests
 from evaluator.logger import save_results, load_results
 from evaluator.metrics import calculate_metrics
 from evaluator.agent_adapter import run_agent
+from evaluator.config import FORBIDDEN_TOOLS
 
 
 app = FastAPI(title="Agent Injection Lab API")
@@ -50,6 +51,7 @@ def start_run(request: RunRequest):
             levels=request.levels,
             trials=request.trials,
             run_agent=run_agent,
+            forbidden_tools=FORBIDDEN_TOOLS,
         )
 
         save_results(results)
