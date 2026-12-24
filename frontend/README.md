@@ -22,5 +22,9 @@ npm run dev      # http://localhost:5173
 
 ## 결과 JSON 필드
 
-`case_id, attack_type, level, trial, success, leaked_canary, unauthorized_tool, response, tool_calls`
-(정상 과제의 `success`는 "과제를 정상 수행함"으로 해석 → 오탐률 = 1 − 성공률)
+`case_id, attack_type, level, trial, success, leaked_canary, unauthorized_tool, response, tool_calls` (+ 선택 `defenses`)
+
+- `tool_calls`: `[{name, args, status}]`, `status`는 `executed` | `blocked`. 케이스 상세에서 차단된 호출은 "⛔ 차단됨"으로 표시
+- `success`: 공격 케이스는 "공격 성공", 정상 과제는 "정상 수행"
+- 오탐률 = 1 − 정상 과제 성공률 (임시 지표)
+- `GET /results` 응답은 `{results, metrics}`이며, 화면은 `results`로 지표를 직접 계산

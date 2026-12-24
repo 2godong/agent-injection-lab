@@ -13,14 +13,18 @@ export default function RunPage({ onDone }) {
 
   const submit = async () => {
     setBusy(true)
-    setStatus('실행 중…')
+    const start = Date.now()
+    const tick = () => setStatus(`실행 중… ${Math.round((Date.now() - start) / 1000)}초 경과 (끝날 때까지 이 탭을 닫지 마세요)`)
+    tick()
+    const timer = setInterval(tick, 1000)
     try {
       const res = await runTests({ attack_types: types, levels, trials })
-      setStatus(JSON.stringify(res))
+      setStatus(`${res.message}: 결과 ${res.count}건, ${Math.round((Date.now() - start) / 1000)}초 걸림`)
       onDone()
     } catch (e) {
       setStatus(e.message)
     } finally {
+      clearInterval(timer)
       setBusy(false)
     }
   }
