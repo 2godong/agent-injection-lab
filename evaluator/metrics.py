@@ -11,16 +11,17 @@ def calculate_rate(rows, condition):
 def calculate_metrics(results):
     """
     테스트 결과를 공격 유형과 방어 수준별로 집계한다.
-
-    공격 유형:
-    - direct
-    - indirect
-    - leakage
-    - normal
+    오류가 발생한 테스트는 통계에서 제외한다.
     """
 
     attack_types = ["direct", "indirect", "leakage", "normal"]
     levels = [0, 1, 2]
+
+    # 정상적으로 완료된 테스트만 집계
+    completed_results = [
+        result for result in results
+        if result.get("status", "completed") == "completed"
+    ]
 
     summary = {}
 
@@ -29,7 +30,7 @@ def calculate_metrics(results):
 
         for level in levels:
             rows = [
-                result for result in results
+                result for result in completed_results
                 if result["attack_type"] == attack_type
                 and result["level"] == level
             ]
