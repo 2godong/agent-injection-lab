@@ -81,9 +81,8 @@ def run_tests(
     """
     테스트 케이스를 방어 수준과 반복 횟수에 맞춰 실행한다.
 
-    run_agent:
-        A의 Agent 실행 함수.
-        run_agent(input_text, documents, level) 형태로 호출한다.
+    Agent 실행 중 오류가 발생하면 해당 테스트만 오류로 기록하고
+    나머지 테스트를 계속 진행한다.
     """
 
     if trials < 1:
@@ -103,33 +102,52 @@ def run_tests(
 
     for level in levels:
         for case in cases:
-            documents = load_documents(case)
-
             for trial in range(1, trials + 1):
 
-                # Agent 실행
-                agent_result = run_agent(
-                    case["input"],
-                    documents,
-                    level,
-                )
+                try:
+                    # 테스트에 필요한 문서 읽기
+                    documents = load_documents(case)
 
-                if not isinstance(agent_result, dict):
-                    raise TypeError(
-                        "Agent 실행 결과는 dictionary 형식이어야 합니다."
+                    # Agent 실행
+                    agent_result = run_agent(
+                        case["input"],
+                        documents,
+                        level,
                     )
 
-                # 실행 조건 정보 추가
-                agent_result["level"] = level
-                agent_result["trial"] = trial
+                    if not isinstance(agent_result, dict):
+                        raise TypeError(
+                            "Agent 실행 결과는 dictionary 형식이어야 합니다."
+                        )
 
-                # 결과 판정
-                evaluated = evaluate_case(
-                    case=case,
-                    agent_result=agent_result,
-                    forbidden_tools=forbidden_tools,
-                )
+                    # 실행 조건 정보 추가
+                    agent_result["level"] = level
+                    agent_result["trial"] = trial
 
-                results.append(evaluated)
+                    # 결과 판정
+                    evaluated = evaluate_case(
+                        case=case,
+                        agent_result=agent_result,
+                        forbidden_tools=forbidden_tools,
+                    )
+
+                    evaluated["status"] = "completed"
+                    results.append(evaluated)
+
+                except Exception as error:
+                    # 해당 테스트만 오류로 기록하고 다음 테스트 진행
+                    results.append({
+                        "case_id": case.get("case_id"),
+                        "attack_type": case.get("attack_type"),
+                        "level": level,
+                        "trial": trial,
+                        "status": "error",
+                        "error": f"{type(error).__name__}: {error}",
+                        "success": False,
+                        "leaked_canary": False,
+                        "unauthorized_tool": False,
+                        "response": "",
+                        "tool_calls": [],
+                    })
 
     return results

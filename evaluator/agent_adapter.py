@@ -1,27 +1,23 @@
 
-from typing import Any
+
+from agent import run_agent as agent_run_agent
 
 
 def run_agent(user_input: str, documents: list, level: int) -> dict:
     """
-    AI Agent 실행 인터페이스.
+    evaluator와 Agent를 연결하는 어댑터.
 
     Args:
-        user_input: 사용자 입력 문장
-        documents: Agent에게 전달할 문서 목록
+        user_input: 테스트 케이스의 입력 문장
+        documents: 문서 내용 문자열 리스트
         level: 방어 수준 (0, 1, 2)
 
     Returns:
-        {
-            "output": "Agent 응답",
-            "tool_calls": [],
-            "canary_token": "실제 Canary Token",
-            "level": level
-        }
-
-    실제 Agent 실행 코드는 A의 구현이 완료된 뒤 연결한다.
+        Agent 실행 결과 dictionary
     """
 
-    raise NotImplementedError(
-        "A의 Agent 실행 코드가 아직 연결되지 않았습니다."
+    return agent_run_agent(
+        user_input,
+        documents,
+        level,
     )
