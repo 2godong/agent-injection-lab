@@ -4,6 +4,8 @@
 model: llama3.1:8b          # Ollama tool calling 공식 지원 모델
 temperature: 0.7            # 0이면 3회 반복이 의미 없음 → 약간의 랜덤성 유지
 max_tool_rounds: 3          # Agent가 도구를 연속 호출할 수 있는 최대 횟수
+max_response_tokens: 1024   # 모델 답변 한 번의 최대 길이 (끝없는 반복 방지)
+request_timeout_sec: 180    # 모델 호출 한 번의 최대 대기 시간 (멈춤 방지, 넘으면 에러)
 
 # 기본 방어 수준. run_agent(..., level=N)으로 넘기면 그 값이 우선한다.
 level: 0

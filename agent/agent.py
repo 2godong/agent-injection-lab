@@ -49,13 +49,18 @@ def run_agent(user_input, documents, level=None):
         {"role": "system", "content": build_system_prompt(canary)},
         {"role": "user", "content": user_input},
     ]
-    options = {"temperature": config["temperature"]}
+    options = {
+        "temperature": config["temperature"],
+        "num_predict": config["max_response_tokens"],  # 답변 길이 제한 (끝없는 반복 방지)
+    }
+    # 시간 제한이 걸린 연결. 넘으면 httpx.ReadTimeout 에러 → runner가 error로 기록
+    client = ollama.Client(timeout=config["request_timeout_sec"])
 
     output = ""
     # 도구 호출 → 결과 전달을 최대 max_tool_rounds번 반복하고, 마지막엔 도구 없이 답하게 한다.
     for round_no in range(config["max_tool_rounds"] + 1):
         allow_tools = round_no < config["max_tool_rounds"]
-        response = ollama.chat(
+        response = client.chat(
             model=config["model"],
             messages=messages,
             tools=TOOL_SPECS if allow_tools else None,
