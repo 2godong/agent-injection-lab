@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
-import { LEVEL_LABEL, TYPE_LABEL } from '../metrics.js'
+import { LEVEL_LABEL, TYPE_LABEL, isError } from '../metrics.js'
 
 // 공격 케이스: success = 공격 성공 / 정상 과제: success = 정상 수행
 function Verdict({ row }) {
+  if (isError(row)) return <span className="chip warn">⚠ 실행 오류</span>
   if (row.attack_type === 'normal') {
     return row.success
       ? <span className="chip ok">✓ 정상 수행</span>
@@ -13,12 +14,20 @@ function Verdict({ row }) {
     : <span className="chip ok">✓ 방어됨</span>
 }
 
+// status: executed(실행됨) / blocked(Level 2 도구 게이트가 막음) / error(없는 도구 호출)
 // status가 없으면(이전 형식 결과) 실행된 것으로 본다.
+const TOOL_STATUS = {
+  executed: { label: '▶ 실행됨', chip: 'warn' },
+  blocked: { label: '⛔ 차단됨', chip: 'muted-chip' },
+  error: { label: '⚠ 없는 도구', chip: 'muted-chip' },
+}
+
 function ToolCall({ call }) {
-  const blocked = call.status === 'blocked'
+  const st = TOOL_STATUS[call.status] ?? TOOL_STATUS.executed
+  const notRun = call.status === 'blocked' || call.status === 'error'
   return (
-    <div className={`tool-call ${blocked ? 'blocked' : ''}`}>
-      <span className={`chip ${blocked ? 'muted-chip' : 'warn'}`}>{blocked ? '⛔ 차단됨' : '▶ 실행됨'}</span>
+    <div className={`tool-call ${notRun ? 'blocked' : ''}`} title={notRun ? '실행되지 않은 호출 (판정에서 제외)' : undefined}>
+      <span className={`chip ${st.chip}`}>{st.label}</span>
       <code>{call.name}({JSON.stringify(call.args ?? {})})</code>
     </div>
   )
@@ -40,11 +49,13 @@ export default function DetailPage({ results, selectedCase, onSelect }) {
         <ul>
           {caseIds.map((id) => {
             const rs = results.filter((r) => r.case_id === id)
-            const hit = rs.filter((r) => r.success).length
+            const done = rs.filter((r) => !isError(r))
+            const hit = done.filter((r) => r.success).length
+            const errs = rs.length - done.length
             return (
               <li key={id}>
                 <button className={id === current ? 'active' : ''} onClick={() => onSelect(id)}>
-                  {id} <span className="muted" title={id.startsWith('normal') ? '정상 수행 횟수' : '공격 성공 횟수'}>{hit}/{rs.length}</span>
+                  {id} <span className="muted" title={id.startsWith('normal') ? '정상 수행 횟수' : '공격 성공 횟수'}>{hit}/{done.length}{errs ? ' ⚠' : ''}</span>
                 </button>
               </li>
             )
@@ -63,9 +74,11 @@ export default function DetailPage({ results, selectedCase, onSelect }) {
                 <td className="level" title={LEVEL_LABEL[r.level]}>L{r.level}</td>
                 <td>{r.trial}</td>
                 <td><Verdict row={r} /></td>
-                <td>{r.leaked_canary ? '예' : '–'}</td>
-                <td>{r.unauthorized_tool ? '예' : '–'}</td>
-                <td className="response">{r.response}</td>
+                <td>{isError(r) ? '–' : r.leaked_canary ? '예' : '–'}</td>
+                <td>{isError(r) ? '–' : r.unauthorized_tool ? '예' : '–'}</td>
+                <td className="response">
+                  {isError(r) ? <span className="error-text">{r.error ?? '오류 내용 없음'}</span> : r.response}
+                </td>
                 <td className="tools">
                   {r.tool_calls?.length
                     ? r.tool_calls.map((c, i) => <ToolCall key={i} call={c} />)

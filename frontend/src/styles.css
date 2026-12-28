@@ -80,3 +80,7 @@ fieldset label { display: flex; gap: 4px; align-items: center; }
 .tool-call { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
 .tool-call code { font-size: 12px; word-break: break-all; }
 .tool-call.blocked code { color: var(--text-secondary); text-decoration: line-through; }
+
+/* 실행 오류 표시 */
+.notice { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--surface-2); color: var(--text-primary); }
+.error-text { color: var(--status-critical); font-size: 13px; word-break: break-all; }

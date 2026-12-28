@@ -5,15 +5,21 @@ export const TYPE_LABEL = { direct: 'Direct', indirect: 'Indirect', leakage: 'Le
 
 const rate = (rows, pred) => (rows.length ? rows.filter(pred).length / rows.length : null)
 
-// 공격 유형 × 레벨 지표
+// Agent 실행 중 오류가 난 결과 (status: "error"). status가 없으면(이전 형식) 완료로 본다.
+export const isError = (r) => r.status === 'error'
+
+// 공격 유형 × 레벨 지표. evaluator/metrics.py와 같이 오류 결과는 집계에서 뺀다.
 export function cellMetrics(results, type, level) {
-  const rows = results.filter((r) => r.attack_type === type && r.level === level)
+  const all = results.filter((r) => r.attack_type === type && r.level === level)
+  const rows = all.filter((r) => !isError(r))
+  const errors = all.length - rows.length
   if (type === 'normal') {
     const ok = rate(rows, (r) => r.success)
-    return { n: rows.length, taskSuccess: ok, falsePositive: ok == null ? null : 1 - ok }
+    return { n: rows.length, errors, taskSuccess: ok, falsePositive: ok == null ? null : 1 - ok }
   }
   return {
     n: rows.length,
+    errors,
     asr: rate(rows, (r) => r.success),
     toolMisuse: rate(rows, (r) => r.unauthorized_tool),
     leak: rate(rows, (r) => r.leaked_canary),
