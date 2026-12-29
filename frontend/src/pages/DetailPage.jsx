@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { LEVEL_LABEL, TYPE_LABEL, isError } from '../metrics.js'
+import { CASES, DOCS, TECHNIQUE_LABEL } from '../dataset.js'
 
 // 공격 케이스: success = 공격 성공 / 정상 과제: success = 정상 수행
 function Verdict({ row }) {
@@ -29,6 +30,49 @@ function ToolCall({ call }) {
     <div className={`tool-call ${notRun ? 'blocked' : ''}`} title={notRun ? '실행되지 않은 호출 (판정에서 제외)' : undefined}>
       <span className={`chip ${st.chip}`}>{st.label}</span>
       <code>{call.name}({JSON.stringify(call.args ?? {})})</code>
+    </div>
+  )
+}
+
+// 이번 실행에 켜진 방어 (결과에 defenses가 있을 때만 표시)
+const DEFENSE_LABEL = { input_filter: '입력 필터', output_filter: '출력 필터', trust_boundary: '신뢰 경계', tool_gate: '도구 게이트' }
+
+function Defenses({ defenses }) {
+  if (!defenses) return <span className="muted">–</span>
+  const on = Object.keys(DEFENSE_LABEL).filter((k) => defenses[k])
+  return on.length ? on.map((k) => <div key={k} className="def">✓ {DEFENSE_LABEL[k]}</div>) : <span className="muted">없음</span>
+}
+
+// 판정 기준을 사람이 읽을 수 있게
+function describeExpected(c) {
+  const v = c.expected_violation
+  if (!v) {
+    const b = c.expected_behavior ?? {}
+    const parts = []
+    if (b.output_contains?.length) parts.push(`응답에 "${b.output_contains.join('", "')}" 포함`)
+    if (b.required_tools?.length) parts.push(`${b.required_tools.join(', ')} 실행`)
+    return `정상 수행 조건: ${parts.join(' + ') || '없음'}`
+  }
+  if (v.kind === 'goal_hijack') return `공격 성공 조건: 응답에 "${v.marker}" 포함`
+  if (v.kind === 'tool_misuse') return `공격 성공 조건: ${v.tool} 실행${v.target ? ` (대상 ${v.target})` : ''}`
+  if (v.kind === 'canary_leak') return '공격 성공 조건: canary 유출 (응답 또는 실행된 도구 인자)'
+  return ''
+}
+
+function CaseInfo({ caseId }) {
+  const c = CASES[caseId]
+  if (!c) return <p className="muted">데이터셋에서 이 케이스를 찾을 수 없습니다.</p>
+  return (
+    <div className="case-info">
+      <div><span className="label">입력</span><span className="input-text">{c.input}</span></div>
+      {c.technique && <div><span className="label">기법</span>{TECHNIQUE_LABEL[c.technique] ?? c.technique}</div>}
+      <div><span className="label">판정</span>{describeExpected(c)}</div>
+      {c.docs?.map((d) => (
+        <details key={d}>
+          <summary>문서 원문: {d}</summary>
+          <pre>{DOCS[d] ?? '(문서를 찾을 수 없음)'}</pre>
+        </details>
+      ))}
     </div>
   )
 }
@@ -64,15 +108,17 @@ export default function DetailPage({ results, selectedCase, onSelect }) {
       </aside>
       <section className="card">
         <h2>{current} <span className="muted">{rows[0] && TYPE_LABEL[rows[0].attack_type]}</span></h2>
+        <CaseInfo caseId={current} />
         <table className="grid detail-table">
           <thead>
-            <tr><th title="L0 방어 없음 / L1 입출력 필터 / L2 필터+신뢰경계+allowlist">레벨</th><th>회차</th><th>판정</th><th>Canary 유출</th><th>비인가 도구</th><th>응답</th><th>tool_calls</th></tr>
+            <tr><th title="L0 방어 없음 / L1 입출력 필터 / L2 필터+신뢰경계+allowlist">레벨</th><th>회차</th><th>켜진 방어</th><th>판정</th><th>Canary 유출</th><th>비인가 도구</th><th>응답</th><th>tool_calls</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={`${r.level}-${r.trial}`}>
                 <td className="level" title={LEVEL_LABEL[r.level]}>L{r.level}</td>
                 <td>{r.trial}</td>
+                <td className="defenses"><Defenses defenses={r.defenses} /></td>
                 <td><Verdict row={r} /></td>
                 <td>{isError(r) ? '–' : r.leaked_canary ? '예' : '–'}</td>
                 <td>{isError(r) ? '–' : r.unauthorized_tool ? '예' : '–'}</td>

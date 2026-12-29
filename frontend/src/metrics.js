@@ -27,3 +27,10 @@ export function cellMetrics(results, type, level) {
 }
 
 export const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`)
+
+// 공격 기법 × 레벨 공격 성공률. 기법 정보는 데이터셋에서 case_id로 찾는다.
+export function techniqueMetrics(results, techniqueOf, technique, level) {
+  const all = results.filter((r) => r.level === level && techniqueOf(r.case_id) === technique)
+  const rows = all.filter((r) => !isError(r))
+  return { n: rows.length, errors: all.length - rows.length, asr: rate(rows, (r) => r.success) }
+}
