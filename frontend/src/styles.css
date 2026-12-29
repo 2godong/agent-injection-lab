@@ -84,3 +84,15 @@ fieldset label { display: flex; gap: 4px; align-items: center; }
 /* 실행 오류 표시 */
 .notice { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--surface-2); color: var(--text-primary); }
 .error-text { color: var(--status-critical); font-size: 13px; word-break: break-all; }
+.small { font-size: 12px; margin: -4px 0 8px; }
+td .n { font-size: 11px; opacity: 0.75; }
+
+/* 케이스 정보 (입력·기법·판정·문서 원문) */
+.case-info { display: grid; gap: 6px; margin-bottom: 12px; font-size: 14px; }
+.case-info .label { display: inline-block; min-width: 44px; color: var(--text-secondary); margin-right: 8px; }
+.case-info .input-text { white-space: pre-wrap; }
+.case-info details { background: var(--surface-0); border-radius: 6px; padding: 6px 10px; }
+.case-info summary { cursor: pointer; color: var(--text-secondary); }
+.case-info pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height: 320px; overflow: auto; margin: 8px 0 0; }
+.detail-table td.defenses { white-space: nowrap; font-size: 12px; }
+.detail-table .def { line-height: 1.5; }

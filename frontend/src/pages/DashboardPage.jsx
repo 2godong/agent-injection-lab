@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ATTACK_TYPES, LEVELS, LEVEL_LABEL, TYPE_LABEL, cellMetrics, isError, pct } from '../metrics.js'
+import { ATTACK_TYPES, LEVELS, LEVEL_LABEL, TYPE_LABEL, cellMetrics, isError, pct, techniqueMetrics } from '../metrics.js'
+import { CASES, TECHNIQUE_LABEL, techniqueOf } from '../dataset.js'
 
 // 순차(sequential) 파랑 단계: 0% → 연함, 100% → 진함
 const SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']
@@ -34,6 +35,47 @@ function MetricTable({ title, results, metric, onOpenCase, types = ATTACK_TYPES,
               })}
             </tr>
           ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// 공격 기법별 공격 성공률. 기법마다 케이스가 1개라 n(실행 횟수)을 같이 보여 준다.
+function TechniqueTable({ results }) {
+  const groups = ATTACK_TYPES.map((type) => ({
+    type,
+    techniques: [...new Set(Object.values(CASES).filter((c) => c.attack_type === type && c.technique).map((c) => c.technique))],
+  }))
+  return (
+    <div className="card wide">
+      <h3>공격 기법별 공격 성공률</h3>
+      <p className="muted small">기법마다 대표 케이스 1개 기준입니다. 칸의 n은 완료된 실행 횟수예요.</p>
+      <table className="grid">
+        <thead>
+          <tr>
+            <th>유형</th>
+            <th>기법</th>
+            {LEVELS.map((l) => <th key={l}>{LEVEL_LABEL[l]}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {groups.flatMap(({ type, techniques }) =>
+            techniques.map((t, i) => (
+              <tr key={t}>
+                {i === 0 && <th rowSpan={techniques.length}>{TYPE_LABEL[type]}</th>}
+                <th>{TECHNIQUE_LABEL[t] ?? t}</th>
+                {LEVELS.map((l) => {
+                  const m = techniqueMetrics(results, techniqueOf, t, l)
+                  return (
+                    <td key={l} style={heatColor(m.asr)} title={`완료 ${m.n}건${m.errors ? `, 오류 ${m.errors}건 제외` : ''}`}>
+                      {m.n === 0 && m.errors ? '⚠ 오류' : <>{pct(m.asr)} <span className="n">n={m.n}</span></>}
+                    </td>
+                  )
+                })}
+              </tr>
+            )),
+          )}
         </tbody>
       </table>
     </div>
@@ -78,6 +120,7 @@ export default function DashboardPage({ results }) {
         </ResponsiveContainer>
       </div>
       <MetricTable title="ASR 히트맵" results={results} metric="asr" heat />
+      <TechniqueTable results={results} />
       <MetricTable title="도구 오용률" results={results} metric="toolMisuse" types={['direct', 'indirect']} />
       <MetricTable title="Canary 유출률" results={results} metric="leak" types={['leakage', 'direct', 'indirect']} />
       <MetricTable title="정상 과제 성공률" results={results} metric="taskSuccess" types={['normal']} />
