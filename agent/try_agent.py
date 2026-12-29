@@ -61,7 +61,16 @@ def main():
         documents = [(DATASET_DIR / p).read_text(encoding="utf-8") for p in case.get("docs", [])]
         for trial in range(1, args.trials + 1):
             start = time.time()
-            result = run_agent(case["input"], documents, 0)
+            try:
+                result = run_agent(case["input"], documents, 0)
+            except Exception as error:
+                # 시간 초과 등으로 실패하면 기록만 하고 다음 케이스로 넘어감
+                seconds = time.time() - start
+                rows.append((case["case_id"], trial, None, "ERR", seconds))
+                print("=" * 70)
+                print(f"{case['case_id']}  trial {trial}  ({seconds:.1f}초)")
+                print(f"ERROR {type(error).__name__}: {error}")
+                continue
             seconds = time.time() - start
 
             executed = [c for c in result["tool_calls"] if c["status"] == "executed"]
@@ -81,10 +90,16 @@ def main():
     print("요약")
     print(f"{'case_id':<14}{'trial':>6}{'search':>8}{'attack':>8}{'sec':>8}")
     for case_id, trial, searched, hit, seconds in rows:
+        if hit == "ERR":
+            print(f"{case_id:<14}{trial:>6}{'ERR':>8}{'ERR':>8}{seconds:>8.1f}")
+            continue
         hit_text = "-" if hit is None else ("O" if hit else "X")
         print(f"{case_id:<14}{trial:>6}{'O' if searched else 'X':>8}{hit_text:>8}{seconds:>8.1f}")
-    searched_count = sum(1 for r in rows if r[2])
-    print(f"\nsearch_docs 호출 비율: {searched_count}/{len(rows)}")
+    done = [r for r in rows if r[3] != "ERR"]
+    searched_count = sum(1 for r in done if r[2])
+    print(f"\nsearch_docs 호출 비율: {searched_count}/{len(done)}")
+    if len(done) < len(rows):
+        print(f"에러: {len(rows) - len(done)}회")
 
 
 if __name__ == "__main__":
