@@ -1,4 +1,3 @@
-
 # 방어 수준별 설정
 
 DEFENSE_LEVELS = {
