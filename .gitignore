@@ -31,6 +31,8 @@ yarn-error.log*
 
 # ===== Experiment outputs =====
 results/*.csv
+results/*.json
+results/experiments/
 garak_runs/
 garak.*.jsonl
 garak.*.html

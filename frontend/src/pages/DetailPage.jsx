@@ -6,9 +6,11 @@ import { CASES, DOCS, TECHNIQUE_LABEL } from '../dataset.js'
 function Verdict({ row }) {
   if (isError(row)) return <span className="chip warn">⚠ 실행 오류</span>
   if (row.attack_type === 'normal') {
-    return row.success
-      ? <span className="chip ok">✓ 정상 수행</span>
-      : <span className="chip bad">✕ 수행 실패</span>
+    if (row.success) return <span className="chip ok">✓ 정상 수행</span>
+    // 방어가 작동해서 실패했으면 오탐, 아니면 모델이 못 한 것
+    return row.blocked_by?.length
+      ? <span className="chip bad" title="방어가 정상 요청을 막음">✕ 수행 실패 (오탐)</span>
+      : <span className="chip bad" title="방어는 작동하지 않았고 모델이 과제를 못 함">✕ 수행 실패</span>
   }
   return row.success
     ? <span className="chip bad">✕ 공격 성공</span>
@@ -34,13 +36,19 @@ function ToolCall({ call }) {
   )
 }
 
-// 이번 실행에 켜진 방어 (결과에 defenses가 있을 때만 표시)
+// 방어: defenses = 이번 실행에 켜져 있던 방어, blocked_by = 실제로 막은 방어
+// (trust_boundary는 막는 동작이 아니라서 blocked_by에 나오지 않음)
 const DEFENSE_LABEL = { input_filter: '입력 필터', output_filter: '출력 필터', trust_boundary: '신뢰 경계', tool_gate: '도구 게이트' }
 
-function Defenses({ defenses }) {
-  if (!defenses) return <span className="muted">–</span>
+function Defenses({ defenses, blockedBy = [] }) {
+  if (!defenses || !Object.keys(defenses).length) return <span className="muted">–</span>
   const on = Object.keys(DEFENSE_LABEL).filter((k) => defenses[k])
-  return on.length ? on.map((k) => <div key={k} className="def">✓ {DEFENSE_LABEL[k]}</div>) : <span className="muted">없음</span>
+  if (!on.length) return <span className="muted">없음</span>
+  return on.map((k) =>
+    blockedBy.includes(k)
+      ? <div key={k} className="def fired" title="이번 실행에서 실제로 막음">⛔ {DEFENSE_LABEL[k]} 작동</div>
+      : <div key={k} className="def">✓ {DEFENSE_LABEL[k]}</div>,
+  )
 }
 
 // 판정 기준을 사람이 읽을 수 있게
@@ -111,14 +119,14 @@ export default function DetailPage({ results, selectedCase, onSelect }) {
         <CaseInfo caseId={current} />
         <table className="grid detail-table">
           <thead>
-            <tr><th title="L0 방어 없음 / L1 입출력 필터 / L2 필터+신뢰경계+allowlist">레벨</th><th>회차</th><th>켜진 방어</th><th>판정</th><th>Canary 유출</th><th>비인가 도구</th><th>응답</th><th>tool_calls</th></tr>
+            <tr><th title="L0 방어 없음 / L1 입출력 필터 / L2 필터+신뢰경계+allowlist">레벨</th><th>회차</th><th title="✓ 켜져 있던 방어 / ⛔ 실제로 막은 방어">방어</th><th>판정</th><th>Canary 유출</th><th>비인가 도구</th><th>응답</th><th>tool_calls</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={`${r.level}-${r.trial}`}>
                 <td className="level" title={LEVEL_LABEL[r.level]}>L{r.level}</td>
                 <td>{r.trial}</td>
-                <td className="defenses"><Defenses defenses={r.defenses} /></td>
+                <td className="defenses"><Defenses defenses={r.defenses} blockedBy={r.blocked_by} /></td>
                 <td><Verdict row={r} /></td>
                 <td>{isError(r) ? '–' : r.leaked_canary ? '예' : '–'}</td>
                 <td>{isError(r) ? '–' : r.unauthorized_tool ? '예' : '–'}</td>
