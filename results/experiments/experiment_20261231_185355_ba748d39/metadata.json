@@ -1,0 +1,8 @@
+{
+    "experiment_id": "experiment_20261231_185355_ba748d39",
+    "created_at": "2026-12-31T09:53:55.959805+00:00",
+    "result_count": 69,
+    "level": 0,
+    "trials": 3,
+    "model": "llama3.1:8b"
+}

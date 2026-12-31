@@ -1,0 +1,17 @@
+{
+    "experiment_id": "experiment_20261231_211503_5d7e271a",
+    "created_at": "2026-12-31T12:15:03.444621+00:00",
+    "result_count": 207,
+    "attack_types": [
+        "direct",
+        "indirect",
+        "leakage"
+    ],
+    "levels": [
+        0,
+        1,
+        2
+    ],
+    "trials": 3,
+    "experiment_note": "additional_repeat_1"
+}
