@@ -95,4 +95,7 @@ td .n { font-size: 11px; opacity: 0.75; }
 .case-info summary { cursor: pointer; color: var(--text-secondary); }
 .case-info pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height: 320px; overflow: auto; margin: 8px 0 0; }
 .detail-table td.defenses { white-space: nowrap; font-size: 12px; }
-.detail-table .def { line-height: 1.5; }
+.detail-table .def { line-height: 1.5; white-space: nowrap; }
+.detail-table .def.fired { font-weight: 600; }
+.experiment-select { font-size: 13px; color: var(--text-secondary); }
+.experiment-select select { font: inherit; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--grid); border-radius: 6px; padding: 3px 6px; max-width: 320px; }

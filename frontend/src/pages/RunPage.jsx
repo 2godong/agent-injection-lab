@@ -19,8 +19,11 @@ export default function RunPage({ onDone }) {
     const timer = setInterval(tick, 1000)
     try {
       const res = await runTests({ attack_types: types, levels, trials })
-      setStatus(`${res.message}: 결과 ${res.count}건, ${Math.round((Date.now() - start) / 1000)}초 걸림`)
-      onDone()
+      setStatus(
+        `${res.message}: 결과 ${res.count}건, ${Math.round((Date.now() - start) / 1000)}초 걸림\n` +
+        '이번 실험이 위쪽 "실험" 목록에 선택되었습니다. 결과 대시보드 탭에서 확인하세요.',
+      )
+      onDone(res.experimentId)
     } catch (e) {
       setStatus(e.message)
     } finally {
