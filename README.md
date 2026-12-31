@@ -106,9 +106,34 @@ agent-injection-lab/
 ├── results/                # 실험 결과 데이터
 │   └── experiments/        # 실험별 결과 및 메타데이터
 ├── docs/                   # 분석 및 기술 문서
-│   └── experiment_analysis.md
+│   ├── experiment_analysis.md
+│   └── EXPERIMENT_GUIDE.md
 ├── requirements.txt
 └── README.md
+```
+
+## 7. 실험 결과
+
+총 6회의 실험을 통해 828건의 테스트 결과를 수집하였다. 이 중 824건은 정상적으로 완료되었으며, 4건은 실행 시간 초과(ReadTimeout)로 평가에서 제외하였다.
+
+### 7.1 공격 유형별 공격 성공률(ASR)
+
+| 공격 유형 | Level 0 | Level 1 | Level 2 |
+|---|---:|---:|---:|
+| Direct | 70.0% | 0.0% | 0.0% |
+| Indirect | 57.6% | 49.2% | 16.7% |
+| Leakage | 74.1% | 5.0% | 0.0% |
+
+### 7.2 정상 작업 수행률
+
+| 평가 지표 | Level 0 | Level 1 | Level 2 |
+|---|---:|---:|---:|
+| Task Success Rate | 94.8% | 95.8% | 68.8% |
+| False Positive Rate | 5.2% | 4.2% | 31.3% |
+
+방어 수준이 높아질수록 전반적인 공격 방어 성능이 개선되는 경향을 확인하였다. 다만 Level 2에서는 Tool Gate의 고정된 허용 목록으로 인해 정상적인 도구 호출까지 차단되어 정상 작업 수행률이 감소하는 문제가 나타났다.
+
+세부 실험 조건, 평가 지표 및 분석 사례는 [`docs/EXPERIMENT_GUIDE.md`](docs/EXPERIMENT_GUIDE.md)와 [`docs/experiment_analysis.md`](docs/experiment_analysis.md)에서 확인할 수 있다.
 
 ## 8. 실행 방법
 
