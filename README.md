@@ -207,9 +207,3 @@ npm run dev
 - 다양한 LLM 모델을 대상으로 실험 범위 확대
 - 추가 공격 기법 및 테스트 케이스 확장
 - 실험 결과를 활용한 방어 체계의 지속적인 검증
-
-## 11. 참고 자료
-
-- [GitHub Repository](https://github.com/2godong/agent-injection-lab)
-- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
-- [BIPIA: Benchmarking and Analyzing Indirect Prompt Injection Attacks](https://arxiv.org/abs/2312.14197)
